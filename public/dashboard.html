@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integration Hub — Demo</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2230; --border:#2a3140;
+    --txt:#e6edf3; --muted:#8b949e; --accent:#3b82f6; --accent2:#22c55e;
+    --warn:#f59e0b; --danger:#ef4444; --radius:10px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Roboto,Arial,sans-serif}
+  body{background:var(--bg);color:var(--txt);font-size:14px;line-height:1.5}
+  a{color:var(--accent)}
+  header{display:flex;align-items:center;justify-content:space-between;
+    padding:14px 24px;background:var(--panel);border-bottom:1px solid var(--border)}
+  header h1{font-size:17px;font-weight:600}
+  header h1 span{color:var(--accent)}
+  .tag{font-size:11px;color:var(--muted);font-weight:400;display:block}
+  .health{font-size:12px;padding:5px 12px;border-radius:20px;background:#0e2a16;
+    color:var(--accent2);border:1px solid #1c5230}
+  .layout{display:flex;min-height:calc(100vh - 58px)}
+  nav{width:210px;background:var(--panel);border-right:1px solid var(--border);padding:14px 0;flex-shrink:0}
+  nav button{display:block;width:100%;text-align:left;padding:10px 22px;background:none;
+    border:none;color:var(--muted);cursor:pointer;font-size:13px;border-left:3px solid transparent}
+  nav button:hover{color:var(--txt);background:var(--panel2)}
+  nav button.active{color:var(--txt);background:var(--panel2);border-left-color:var(--accent)}
+  main{flex:1;padding:22px 26px;overflow:auto}
+  h2{font-size:16px;margin-bottom:4px}
+  .sub{color:var(--muted);font-size:12px;margin-bottom:18px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+  .card .n{font-size:24px;font-weight:700}
+  .card .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+    padding:16px;margin-bottom:16px}
+  .panel h3{font-size:13px;margin-bottom:12px;color:var(--txt)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;color:var(--muted);font-weight:500;padding:7px 9px;border-bottom:1px solid var(--border)}
+  td{padding:7px 9px;border-bottom:1px solid var(--border)}
+  tr:last-child td{border-bottom:none}
+  .btn{padding:7px 13px;border-radius:7px;border:1px solid var(--border);background:var(--panel2);
+    color:var(--txt);cursor:pointer;font-size:12px}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.green{background:var(--accent2);border-color:var(--accent2);color:#04210f}
+  .btn.sm{padding:4px 9px;font-size:11px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .pill{font-size:10.5px;padding:2px 8px;border-radius:20px;border:1px solid var(--border);text-transform:uppercase}
+  .pill.borrador{color:var(--muted)}
+  .pill.enviado{color:var(--accent);border-color:#1d3a5f}
+  .pill.aprobado,.pill.success,.pill.sent,.pill.confirmada{color:var(--accent2);border-color:#1c5230}
+  .pill.rechazado,.pill.error,.pill.failed{color:var(--danger);border-color:#5c2020}
+  .pill.vencido,.pill.info,.pill.queued{color:var(--warn);border-color:#5c4410}
+  input,select,textarea{background:var(--bg);border:1px solid var(--border);color:var(--txt);
+    padding:7px 9px;border-radius:7px;font-size:12.5px;width:100%}
+  label{font-size:11px;color:var(--muted);display:block;margin:9px 0 3px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .console{position:fixed;right:0;bottom:0;width:380px;height:100vh;background:#0a0d12;
+    border-left:1px solid var(--border);display:flex;flex-direction:column;transform:translateX(380px);
+    transition:transform .25s;z-index:50}
+  .console.open{transform:translateX(0)}
+  .console h4{padding:12px 14px;font-size:12px;border-bottom:1px solid var(--border);
+    display:flex;justify-content:space-between;align-items:center}
+  .console .body{flex:1;overflow:auto;padding:10px 12px;font-family:Consolas,monospace;font-size:11px}
+  .logline{padding:6px 8px;border-radius:6px;margin-bottom:6px;background:var(--panel);
+    border-left:3px solid var(--accent);white-space:pre-wrap;word-break:break-word}
+  .logline.err{border-left-color:var(--danger)}
+  .logline .meta{color:var(--muted);font-size:10px;margin-bottom:3px}
+  .toggle-console{position:fixed;right:14px;bottom:14px;z-index:60}
+  .chain{list-style:none;font-size:12px}
+  .chain li{padding:5px 0 5px 20px;position:relative;color:var(--txt)}
+  .chain li:before{content:"⚡";position:absolute;left:0}
+  .muted{color:var(--muted)}
+  .hint{font-size:11.5px;color:var(--muted);background:var(--panel2);padding:8px 11px;
+    border-radius:7px;border:1px dashed var(--border);margin-bottom:14px}
+  code{background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:11.5px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Integration <span>Hub</span><span class="tag">Demo — Backend de integraciones, APIs y automatizaciones</span></h1>
+  <span class="health" id="health">verificando…</span>
+</header>
+
+<div class="layout">
+  <nav>
+    <button class="active" data-view="panel">📊 Panel</button>
+    <button data-view="erp">🔗 Integración ERP</button>
+    <button data-view="budgets">📄 Presupuestos</button>
+    <button data-view="clients">👥 Clientes</button>
+    <button data-view="stock">📦 Stock</button>
+    <button data-view="sales">💰 Ventas</button>
+    <button data-view="webhooks">🪝 Webhooks</button>
+    <button data-view="botmaker">💬 Botmaker</button>
+    <button data-view="logs">🧾 Logs / Debug</button>
+  </nav>
+  <main id="view"></main>
+</div>
+
+<button class="btn primary toggle-console" onclick="toggleConsole()">⌘ Consola API</button>
+<div class="console" id="console">
+  <h4>Consola de actividad — API
+    <span class="row">
+      <button class="btn sm" onclick="document.getElementById('clog').innerHTML=''">limpiar</button>
+      <button class="btn sm" onclick="toggleConsole()">✕</button>
+    </span>
+  </h4>
+  <div class="body" id="clog"></div>
+</div>
+
+<script>
+const API = location.origin + '/api';
+
+// ---- Cliente HTTP + consola -----------------------------------------------
+async function api(method, path, body){
+  const opt = {method, headers:{'Content-Type':'application/json'}};
+  if(body) opt.body = JSON.stringify(body);
+  let res, json;
+  try{
+    res = await fetch(API+path, opt);
+    json = await res.json();
+  }catch(e){ logConsole(method,path,0,{error:e.message},true); throw e; }
+  logConsole(method, path, res.status, json, !res.ok);
+  return json;
+}
+function logConsole(method, path, status, json, err){
+  const el = document.getElementById('clog');
+  const div = document.createElement('div');
+  div.className = 'logline'+(err?' err':'');
+  div.innerHTML = `<div class="meta">${new Date().toLocaleTimeString()} · `
+    + `<b>${method}</b> ${path} · HTTP ${status}</div>`
+    + JSON.stringify(json, null, 2);
+  el.prepend(div);
+  // Abre la consola automáticamente cuando hay una operación de escritura.
+  if(method !== 'GET') document.getElementById('console').classList.add('open');
+}
+function toggleConsole(){ document.getElementById('console').classList.toggle('open'); }
+function money(n){ return '$'+Number(n||0).toLocaleString('es-AR',{minimumFractionDigits:2}); }
+function pill(s){ return `<span class="pill ${s}">${s}</span>`; }
+
+// ---- Navegación ------------------------------------------------------------
+const views = {};
+document.querySelectorAll('nav button').forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    render(b.dataset.view);
+  };
+});
+function render(v){ (views[v]||views.panel)(); }
+
+// ---- Vista: Panel ----------------------------------------------------------
+views.panel = async ()=>{
+  const main = document.getElementById('view');
+  main.innerHTML = `<h2>Panel general</h2>
+    <div class="sub">Estado del backend de integraciones en tiempo real.</div>
+    <div class="hint">Esta demo implementa, sobre PHP + API REST + base de datos relacional,
+      los puntos del proyecto: integración con un ERP externo, importación/exportación de
+      Clientes·Ventas·Stock·Presupuestos, sincronización de estados, webhooks y mensajería con Botmaker.</div>
+    <div class="cards" id="kpis"></div>
+    <div class="panel"><h3>Actividad reciente de integraciones</h3><div id="recent"></div></div>`;
+  const r = await api('GET','/stats');
+  const c = r.data.counts;
+  document.getElementById('kpis').innerHTML = [
+    ['Clientes',c.clients],['Productos',c.products],['Ventas',c.sales],
+    ['Presupuestos',c.budgets],['Mensajes',c.messages],['Webhooks env.',c.webhook_deliveries]
+  ].map(([l,n])=>`<div class="card"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('')
+   + `<div class="card"><div class="n" style="color:var(--accent2)">${money(r.data.sales_total)}</div>
+        <div class="l">Total ventas</div></div>
+      <div class="card"><div class="n" style="color:var(--accent)">${money(r.data.stock_value)}</div>
+        <div class="l">Valor de stock</div></div>`;
+  document.getElementById('recent').innerHTML = tableLogs(r.data.recent_logs);
+};
+
+function tableLogs(logs){
+  if(!logs.length) return '<p class="muted">Sin actividad todavía. Probá una integración.</p>';
+  return `<table><tr><th>Hora</th><th>Dirección</th><th>Sistema</th><th>Entidad</th>
+    <th>Acción</th><th>Estado</th><th>Mensaje</th></tr>`+
+    logs.map(l=>`<tr><td class="muted">${(l.created_at||'').slice(11,19)}</td>
+      <td>${l.direction}</td><td>${l.system}</td><td>${l.entity}</td>
+      <td>${l.action}</td><td>${pill(l.status)}</td><td>${l.message}</td></tr>`).join('')+`</table>`;
+}
+
+// ---- Vista: Integración ERP ------------------------------------------------
+views.erp = ()=>{
+  document.getElementById('view').innerHTML = `<h2>Integración con ERP externo</h2>
+   <div class="sub">Obtención e importación de datos desde el sistema de gestión, y envío hacia él.</div>
+   <div class="hint">El conector ERP corre en <b>modo simulación</b> (datos de ejemplo con formato real
+     de ERP: <code>razon_social</code>, <code>cuit</code>, <code>nro_comprobante</code>…). En producción
+     se apunta a la API real del cliente sin cambiar el resto del código.</div>
+   <div class="grid2">
+     <div class="panel"><h3>⬇ Importar hacia nuestro sistema</h3>
+       <p class="muted" style="margin-bottom:10px">Trae los datos del ERP, mapea los campos y deduplica
+         por identificador externo.</p>
+       <div class="row">
+         <button class="btn primary" onclick="imp('clients')">Clientes</button>
+         <button class="btn primary" onclick="imp('stock')">Stock</button>
+         <button class="btn primary" onclick="imp('sales')">Ventas</button>
+         <button class="btn primary" onclick="imp('budgets')">Presupuestos</button>
+       </div></div>
+     <div class="panel"><h3>⬆ Exportar hacia el ERP</h3>
+       <p class="muted" style="margin-bottom:10px">Envía la información de nuestro sistema hacia el
+         sistema de gestión externo.</p>
+       <div class="row">
+         <button class="btn green" onclick="exp('clients')">Clientes</button>
+         <button class="btn green" onclick="exp('budgets')">Presupuestos</button>
+         <button class="btn green" onclick="exp('sales')">Ventas</button>
+       </div></div>
+   </div>
+   <div class="panel"><h3>Resultado de la última operación</h3>
+     <div id="erpres" class="muted">Ejecutá una importación o exportación para ver el resultado.</div></div>`;
+};
+async function imp(e){
+  const r = await api('POST','/integrations/erp/import/'+e);
+  const d = r.data;
+  document.getElementById('erpres').innerHTML =
+    `<b>Importación de ${d.entity}</b> — recibidos: ${d.received},
+     nuevos: <b style="color:var(--accent2)">${d.imported}</b>,
+     actualizados: <b style="color:var(--accent)">${d.updated}</b>.`;
+}
+async function exp(e){
+  const r = await api('POST','/integrations/erp/export/'+e);
+  document.getElementById('erpres').innerHTML =
+    `<b>Exportación de ${e}</b> — ${r.data.exported} registro(s) enviados al ERP externo.`;
+}
+
+// ---- Vista: Presupuestos ---------------------------------------------------
+views.budgets = async ()=>{
+  const main = document.getElementById('view');
+  main.innerHTML = `<h2>Presupuestos y sincronización de estados</h2>
+    <div class="sub">El cambio de estado dispara automáticamente ventas, stock, mensajería y webhooks.</div>
+    <div class="hint">Probá aprobar un presupuesto: el sistema genera la venta, descuenta el stock,
+      envía un WhatsApp por Botmaker y despacha los webhooks. Mirá la cadena de acciones que devuelve.</div>
+    <div class="panel"><div id="blist">Cargando…</div></div>
+    <div class="panel" id="chainbox" style="display:none">
+      <h3>⚡ Cadena de automatización ejecutada</h3><ul class="chain" id="chain"></ul></div>`;
+  const r = await api('GET','/budgets');
+  document.getElementById('blist').innerHTML =
+    `<table><tr><th>Código</th><th>Cliente</th><th>Total</th><th>Estado</th>
+      <th>Origen</th><th>Cambiar estado</th></tr>`+
+    r.data.map(b=>`<tr>
+      <td><b>${b.code}</b></td><td>${b.client_name||'—'}</td><td>${money(b.total)}</td>
+      <td>${pill(b.status)}</td><td class="muted">${b.source}</td>
+      <td class="row">
+        <button class="btn sm" onclick="setStatus(${b.id},'enviado')">enviado</button>
+        <button class="btn sm green" onclick="setStatus(${b.id},'aprobado')">aprobado</button>
+        <button class="btn sm" onclick="setStatus(${b.id},'rechazado')">rechazado</button>
+      </td></tr>`).join('')+`</table>`;
+};
+async function setStatus(id,status){
+  const r = await api('PATCH','/budgets/'+id+'/status',{status});
+  await views.budgets();                       // refresca la lista primero
+  if(r.ok && r.chain){                          // luego muestra la cadena ejecutada
+    document.getElementById('chainbox').style.display='block';
+    document.getElementById('chain').innerHTML = r.chain.map(a=>`<li>${a}</li>`).join('');
+    document.getElementById('chainbox').scrollIntoView({behavior:'smooth'});
+  }
+}
+
+// ---- Vistas de tablas simples ---------------------------------------------
+views.clients = async ()=>{
+  renderList('Clientes','Endpoints REST de clientes del sistema propio.',
+    await api('GET','/clients'), c=>`<tr><td>${c.id}</td><td><b>${c.name}</b></td>
+      <td>${c.document||'—'}</td><td>${c.phone||'—'}</td><td>${c.email||'—'}</td>
+      <td class="muted">${c.source}</td></tr>`,
+    ['ID','Nombre','Documento','Teléfono','Email','Origen']);
+};
+views.stock = async ()=>{
+  renderList('Stock / Productos','Existencias sincronizadas con el ERP.',
+    await api('GET','/products'), p=>`<tr><td><b>${p.sku}</b></td><td>${p.name}</td>
+      <td>${money(p.price)}</td><td>${p.stock_qty}</td><td class="muted">${p.warehouse}</td>
+      <td class="muted">${p.source}</td></tr>`,
+    ['SKU','Producto','Precio','Stock','Depósito','Origen']);
+};
+views.sales = async ()=>{
+  renderList('Ventas','Ventas registradas vía API, ERP o generadas desde presupuestos.',
+    await api('GET','/sales'), s=>`<tr><td>${s.id}</td><td>${s.client_name||'—'}</td>
+      <td>${money(s.total)}</td><td>${pill(s.status)}</td><td class="muted">${s.channel}</td>
+      <td class="muted">${s.source}</td></tr>`,
+    ['ID','Cliente','Total','Estado','Canal','Origen']);
+};
+function renderList(title,sub,r,rowFn,head){
+  document.getElementById('view').innerHTML = `<h2>${title}</h2><div class="sub">${sub}</div>
+    <div class="panel"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>
+    ${r.data.map(rowFn).join('')}</table></div>`;
+}
+
+// ---- Vista: Webhooks -------------------------------------------------------
+views.webhooks = async ()=>{
+  const subs = await api('GET','/webhooks/subscriptions');
+  const del  = await api('GET','/webhooks/deliveries');
+  document.getElementById('view').innerHTML = `<h2>Webhooks</h2>
+    <div class="sub">Suscripciones salientes (firmadas con HMAC-SHA256) y recepción de eventos externos.</div>
+    <div class="panel"><h3>Suscripciones activas</h3>
+      <table><tr><th>Evento</th><th>URL destino</th><th>Descripción</th><th>Estado</th></tr>
+      ${subs.data.map(s=>`<tr><td><code>${s.event}</code></td><td class="muted">${s.target_url}</td>
+        <td>${s.description||''}</td><td>${pill(s.active==1?'success':'error')}</td></tr>`).join('')}</table></div>
+    <div class="panel"><h3>Simular webhook entrante (desde un sistema externo)</h3>
+      <div class="row">
+        <button class="btn primary" onclick="incoming('stock.updated',{sku:'SKU-100',stock_qty:999})">stock.updated</button>
+        <button class="btn primary" onclick="incoming('client.created',{name:'Cliente vía Webhook',phone:'5491100000000'})">client.created</button>
+      </div></div>
+    <div class="panel"><h3>Entregas de webhooks salientes</h3>
+      ${del.data.length? `<table><tr><th>Evento</th><th>Destino</th><th>HTTP</th><th>Estado</th><th>Firma</th></tr>`+
+        del.data.map(d=>`<tr><td><code>${d.event}</code></td><td class="muted">${d.target_url}</td>
+          <td>${d.response_code}</td><td>${pill(d.status)}</td>
+          <td class="muted" style="font-size:10px">${(d.signature||'').slice(0,26)}…</td></tr>`).join('')+`</table>`
+        : '<p class="muted">Sin entregas aún. Cambiá el estado de un presupuesto para generar webhooks.</p>'}</div>`;
+};
+async function incoming(event,data){
+  const r = await api('POST','/webhooks/incoming',{event,data});
+  alert('Webhook entrante procesado:\n\n'+r.outcome);
+  views.webhooks();
+}
+
+// ---- Vista: Botmaker -------------------------------------------------------
+views.botmaker = async ()=>{
+  const msgs = await api('GET','/messages');
+  document.getElementById('view').innerHTML = `<h2>Mensajería — Botmaker</h2>
+    <div class="sub">Mensajes transaccionales y campañas de WhatsApp.</div>
+    <div class="grid2">
+      <div class="panel"><h3>Enviar mensaje individual</h3>
+        <label>Teléfono</label><input id="m-phone" value="5491145678901">
+        <label>Nombre</label><input id="m-name" value="Distribuidora del Norte">
+        <label>Texto</label><textarea id="m-text" rows="3">Hola, te recordamos que tenés un presupuesto pendiente de revisión.</textarea>
+        <div style="margin-top:10px"><button class="btn primary" onclick="sendMsg()">Enviar por Botmaker</button></div>
+      </div>
+      <div class="panel"><h3>Enviar campaña</h3>
+        <p class="muted">Se envía a todos los clientes con teléfono cargado.</p>
+        <label>Nombre de la campaña</label><input id="c-name" value="Promo Mayo 2026">
+        <label>Mensaje</label><textarea id="c-text" rows="3">🎉 ¡Aprovechá 15% de descuento en toda la línea de construcción este mes!</textarea>
+        <div style="margin-top:10px"><button class="btn green" onclick="sendCampaign()">Lanzar campaña</button></div>
+      </div>
+    </div>
+    <div class="panel"><h3>Mensajes enviados</h3>
+      ${msgs.data.length? `<table><tr><th>Fecha</th><th>Destinatario</th><th>Plantilla</th>
+        <th>Campaña</th><th>Estado</th><th>ID Botmaker</th></tr>`+
+        msgs.data.map(m=>`<tr><td class="muted">${(m.created_at||'').slice(5,16)}</td>
+          <td>${m.recipient_name||m.recipient}</td><td><code>${m.template}</code></td>
+          <td class="muted">${m.campaign||'—'}</td><td>${pill(m.status)}</td>
+          <td class="muted" style="font-size:10px">${m.provider_message_id||''}</td></tr>`).join('')+`</table>`
+        : '<p class="muted">Sin mensajes aún.</p>'}</div>`;
+};
+async function sendMsg(){
+  await api('POST','/messages/send',{
+    phone:document.getElementById('m-phone').value,
+    name:document.getElementById('m-name').value,
+    text:document.getElementById('m-text').value});
+  views.botmaker();
+}
+async function sendCampaign(){
+  const r = await api('POST','/messages/campaign',{
+    name:document.getElementById('c-name').value,
+    text:document.getElementById('c-text').value});
+  alert('Campaña enviada a '+r.data.total+' destinatario(s).');
+  views.botmaker();
+}
+
+// ---- Vista: Logs -----------------------------------------------------------
+views.logs = async ()=>{
+  const r = await api('GET','/integrations/logs');
+  document.getElementById('view').innerHTML = `<h2>Logs / Debugging de integraciones</h2>
+    <div class="sub">Traza auditable de cada operación que entra o sale del sistema.</div>
+    <div class="panel">${tableLogs(r.data)}</div>`;
+};
+
+// ---- Init ------------------------------------------------------------------
+(async ()=>{
+  try{
+    const h = await api('GET','/health');
+    document.getElementById('health').textContent = '● '+h.service+' v'+h.version+' · DB '+h.db;
+  }catch(e){
+    document.getElementById('health').textContent = '● sin conexión con la API';
+    document.getElementById('health').style.color = 'var(--danger)';
+  }
+  render('panel');
+})();
+</script>
+</body>
+</html>
